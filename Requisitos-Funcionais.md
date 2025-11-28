@@ -1,223 +1,138 @@
-# 📋 Requisitos de Software
+# 📋 Requisitos Funcionais
 
-Esta página documenta todos os requisitos funcionais e não-funcionais do sistema LM Conciliation.
+## RF01 - Autenticação de Usuários
+- Registro de novos usuários com email único
+- Login com email/senha gerando token JWT (24h)
+- Logout com invalidação de sessão
+- Recuperação de senha por email
+- Proteção de rotas autenticadas
 
----
+## RF02 - Upload de Arquivos
+- Aceitar 2 arquivos por conciliação
+- Formatos: CSV e PDF
+- Limite: 10MB por arquivo
+- Interface drag-and-drop
+- Feedback visual de progresso
 
-## 🎯 Requisitos Funcionais (RF)
-
-### RF01 – Upload de Arquivos
-**Descrição:** O sistema deve permitir o upload de exatamente 2 arquivos por conciliação (extrato bancário + sistema interno).
-
-**Formatos suportados:**
-- CSV (delimitado por vírgula ou ponto-e-vírgula)
-- PDF (apenas texto extraível)
-
-**Critérios de aceitação:**
-- ✅ Usuário pode fazer upload via drag-and-drop
-- ✅ Sistema valida formato do arquivo
-- ✅ Rejeita arquivos corrompidos ou inválidos
-
----
-
-### RF02 – Mapeamento de Colunas
-**Descrição:** O usuário deve poder selecionar manualmente quais colunas correspondem a:
-- Data da transação
-- Valor
-- Descrição
-- ID Único (opcional)
-
-**Critérios de aceitação:**
-- ✅ Interface visual com dropdowns
-- ✅ Preview das primeiras 5 linhas
-- ✅ Validação de colunas obrigatórias
-
----
-
-### RF03 – Padronização de Dados
-**Descrição:** Conversão automática de dados para formato padrão.
-
-**Conversões:**
-- Datas → `YYYY-MM-DD`
-- Valores → numérico (ex: `R$ 1.000,50` → `1000.50`)
-- Descrições → texto normalizado (maiúsculas, sem espaços extras)
-
----
-
-### RF04 – Conciliação Automática
-**Descrição:** Pareamento inteligente de transações.
-
-**Algoritmo:**
-1. **Prioridade 1**: Match por ID Único (se disponível)
-2. **Prioridade 2**: Combinação de:
-   - Data (±1 dia de tolerância)
-   - Valor (±R$ 0,02 de tolerância)
-   - Descrição (>70% de similaridade - fuzzy matching)
-
-**Critérios de aceitação:**
-- ✅ Taxa de match > 85% em casos reais
-- ✅ Tempo de processamento < 30s para 10.000 transações
-
----
-
-### RF05 – Tolerância a Variações
-**Descrição:** Aceitar pequenas divergências configuráveis.
-
-**Tolerâncias padrão:**
-- Data: ±1 dia
-- Valor: ±R$ 0,02
-- Descrição: 70% de similaridade
-
-**Critérios de aceitação:**
-- ✅ Usuário pode ajustar tolerâncias
-- ✅ Sistema aplica tolerâncias corretamente
-
----
-
-### RF06 – Relatório de Conciliação
-**Descrição:** Gerar relatório detalhado com:
-- ✅ Transações conciliadas (matched)
-- ✅ Pendentes apenas no banco (bank_only)
-- ✅ Pendentes apenas no sistema (internal_only)
-- ✅ Divergências (valores/descrições inconsistentes)
-
-**Estatísticas incluídas:**
-- Total de transações
-- Taxa de match (%)
-- Valor total conciliado
-- Valor total pendente
-
----
-
-### RF07 – Exportação de Resultados
-**Descrição:** Permitir download do relatório em múltiplos formatos.
-
-**Formatos:**
-- CSV
-- PDF
-- JSON (para integração com outros sistemas)
-
----
-
-### RF08 – Sugestões de Ajuste
-**Descrição:** Identificar transações faltantes e sugerir lançamentos.
-
-**Exemplos:**
-- Tarifa bancária não registrada no sistema
-- Depósito não compensado
-- Cheque pendente
-
----
-
-### RF09 – Validação de Estrutura
-**Descrição:** Rejeitar arquivos que:
-- Não contenham colunas obrigatórias (Data e Valor)
-- Estejam corrompidos
-- Tenham extensão inválida
-
----
-
-### RF10 – Pré-visualização de Dados
-**Descrição:** Exibir as primeiras 5 linhas do arquivo após upload para confirmação do usuário.
-
----
-
-### RF11 – Suporte a Codificação
-**Descrição:** Aceitar arquivos CSV em múltiplas codificações:
-- UTF-8
-- ISO-8859-1 (Latin-1)
+## RF03 - Preview e Mapeamento
+- Exibir primeiras 10 linhas
+- Colunas obrigatórias: Data, Valor, Descrição
 - Detecção automática de encoding
 
----
+## RF04 - Padronização de Dados
+- Datas → ISO 8601 (YYYY-MM-DD)
+- Valores → Remover R$, converter separadores
+- Descrições → Limpar espaços e caracteres especiais
 
-## ⚙️ Requisitos Não-Funcionais (RNF)
+## RF05 - Conciliação Automática
+**Critérios de Matching:**
+- Data: Tolerância ±1 dia (configurável 0-5)
+- Valor: Tolerância ±2% (configurável 0-5%)
+- Descrição: Similaridade 80% (Fuzzywuzzy)
 
-### RNF01 – Performance
-- Processar até 10.000 transações em < 30 segundos
-- Tempo de resposta da API < 200ms (endpoints simples)
+**Lógica:** Match = Data OK AND Valor OK AND Descrição OK
 
-### RNF02 – Segurança
-- Criptografia HTTPS para dados em trânsito
-- Criptografia AES-256 para dados em repouso
-- Sanitização de inputs para prevenir injeção
+## RF06 - Configurações de Tolerância
+| Configuração | Padrão | Range |
+|--------------|--------|-------|
+| Data | 1 dia | 0-5 dias |
+| Valor | 2% | 0-5% |
+| Similaridade | 80% | 70-95% |
 
-### RNF03 – Usabilidade
-- Interface intuitiva com upload drag-and-drop
-- Mensagens claras de erro/sucesso
-- Design responsivo (mobile-friendly)
+## RF07 - Dashboard de Resultados
+**Categorias:**
+- 🟢 Conciliadas (match encontrado)
+- 🟡 Pendentes Banco (só no extrato)
+- 🔴 Pendentes Sistema (só no interno)
 
-### RNF04 – Compatibilidade
-- Funcionar em Chrome, Firefox, Edge (versões recentes)
-- API REST compatível com qualquer cliente HTTP
+**Componentes:**
+- Gráficos (pizza e barras)
+- Cards de estatísticas
+- Tabela com filtros, ordenação e busca
 
-### RNF05 – Escalabilidade
-- Arquitetura modular para futura integração com APIs bancárias
-- Suporte a processamento assíncrono para grandes volumes
+## RF08 - Conciliação Manual
+- Interface lado a lado
+- Comparação de diferenças
+- Justificativa obrigatória
+- Atualização em tempo real
 
-### RNF06 – Tratamento de PDF
-- Usar bibliotecas robustas (PyPDF2)
-- Alertas claros para PDFs com falha de extração
-- Suporte a múltiplos layouts de extrato
+## RF09 - Histórico
+- Lista cronológica de conciliações
+- Filtros por data e nome de arquivo
+- Acesso a resultados anteriores
 
-### RNF07 – Limite de Tamanho
-- Rejeitar arquivos maiores que 5MB
-- Mensagem clara ao usuário
+## RF10 - Configurações de Usuário
+- Edição de perfil
+- Persistência de preferências
 
-### RNF08 – Logs de Processamento
-- Registrar tentativas de upload
-- Registrar erros para auditoria
-- Logs estruturados em JSON
+## RF11 - Validações
+- Rejeitar arquivos inválidos
+- Mensagens de erro claras
+- Sugestões de correção
 
----
+# 📋 Requisitos Não-Funcionais
 
-## 📊 Diagrama de Casos de Uso
-```
-┌─────────────────────────────────────┐
-│   Sistema LM Conciliation           │
-│                                     │
-│   ┌─────────────────────┐          │
-│   │ Upload de Arquivos  │          │
-│   └─────────────────────┘          │
-│            ↓                        │
-│   ┌─────────────────────┐          │
-│   │ Mapeamento Colunas  │  ←─── Usuário
-│   └─────────────────────┘          │   (Analista
-│            ↓                        │    Financeiro)
-│   ┌─────────────────────┐          │
-│   │ Conciliação Auto    │          │
-│   └─────────────────────┘          │
-│            ↓                        │
-│   ┌─────────────────────┐          │
-│   │ Visualizar Relatório│          │
-│   └─────────────────────┘          │
-│            ↓                        │
-│   ┌─────────────────────┐          │
-│   │ Exportar Resultados │          │
-│   └─────────────────────┘          │
-└─────────────────────────────────────┘
-```
+## RNF01 - Performance
+| Métrica | Meta |
+|---------|------|
+| 10.000 transações | < 30 segundos |
+| First Contentful Paint | < 3 segundos |
+| Time to Interactive | < 5 segundos |
+| Resposta API | < 200ms |
 
----
+## RNF02 - Segurança
+- Senhas: Bcrypt com salt
+- Tokens: JWT 24h, HMAC-SHA256
+- Comunicação: HTTPS obrigatório
+- Validação: Pydantic em todas rotas
+- SQL Injection: Proteção via SQLAlchemy
+- CORS: Domínios específicos
 
-## 🎯 Priorização (MoSCoW)
+## RNF03 - Usabilidade
+- Responsivo (desktop, tablet, mobile)
+- Feedback visual (loading, sucesso, erro)
+- TailwindCSS para estilização
+- Contraste mínimo 4.5:1 (WCAG AA)
+- Navegação por teclado
+- Idioma: Português brasileiro
 
-### Must Have (Obrigatório)
-- ✅ RF01, RF02, RF03, RF04, RF06
-- ✅ RNF01, RNF02
+## RNF04 - Compatibilidade
+| Componente | Versão |
+|------------|--------|
+| Chrome/Firefox/Edge | 100+ |
+| Safari | 15+ |
+| Python | 3.10+ |
+| Node.js | 18+ |
+| PostgreSQL | 12+ |
 
-### Should Have (Importante)
-- ✅ RF05, RF07, RF09, RF10
-- ✅ RNF03, RNF04
+## RNF05 - Escalabilidade
+- Arquitetura modular (frontend/backend separados)
+- Deploy independente
+- Paginação em listagens
 
-### Could Have (Desejável)
-- RF08, RF11
-- RNF05, RNF06, RNF07, RNF08
+## RNF06 - Manutenibilidade
+- Python: PEP 8
+- React: Componentes reutilizáveis
+- Documentação: Docstrings, JSDoc
+- Cobertura de testes: > 50%
 
-### Won't Have (Não terá nesta versão)
-- Integração direta com APIs bancárias
-- Conciliação de cartões de crédito
-- Múltiplas contas simultâneas
+## RNF07 - Disponibilidade
+- Uptime: 99%
+- Backup: Diário (7 dias)
+- Logs: 30 dias
+- Health Check: /api/health
 
----
+## RNF08 - Portabilidade
+- Docker containerização
+- Variáveis de ambiente
+- Deploy: AWS, GCP, Azure, Heroku
 
-**[[⬅️ Voltar para Home|Home]]** | **[[Próximo: Arquitetura →|Arquitetura C4]]**
+## RNF09 - Testabilidade
+- Testes unitários isolados
+- Fixtures para dados de teste
+- Coverage report automático
+
+## RNF10 - Observabilidade
+- Logs JSON estruturado
+- Níveis: DEBUG, INFO, WARNING, ERROR, CRITICAL
+- Contexto: timestamp, user_id, request_id
