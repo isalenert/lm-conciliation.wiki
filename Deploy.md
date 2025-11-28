@@ -318,3 +318,54 @@ aws cloudfront create-invalidation --distribution-id SEU_ID --paths "/*"
 | S3 | 5GB | ~$0.023/GB |
 | CloudFront | 1TB/mês | ~$0.085/GB |
 | **Total** | **$0** | **~$10-15/mês** |
+
+---
+
+## 7. Monitoramento e Observabilidade
+
+O sistema utiliza **UptimeRobot** para monitoramento de disponibilidade e health check.
+
+### 7.1 Monitores Configurados
+
+| Monitor | URL | Tipo | Intervalo |
+|---------|-----|------|-----------|
+| Backend API | https://lm-conciliation.duckdns.org/health | HTTP | 5 min |
+| Frontend | https://d1tbkb02om326z.cloudfront.net | HTTP | 5 min |
+
+### 7.2 Funcionalidades
+
+- ✅ **Monitoramento 24/7** - Verificação contínua de disponibilidade
+- ✅ **Alertas por email** - Notificação em caso de queda
+- ✅ **Dashboard de status** - Visualização do uptime
+- ✅ **Histórico de incidentes** - Registro de quedas e tempo de resposta
+
+### 7.3 Health Check Endpoint
+
+O backend expõe um endpoint de health check:
+
+```
+GET /health
+```
+
+Resposta:
+```json
+{
+  "status": "online",
+  "message": "LM Conciliation API",
+  "version": "1.0.0"
+}
+```
+
+### 7.4 Métricas de SLA
+
+| Métrica | Meta |
+|---------|------|
+| Uptime | 99% |
+| Tempo de resposta | < 200ms |
+| Tempo de recuperação | < 5 min |
+
+### 7.5 Dashboard UptimeRobot
+
+Acesse o dashboard de monitoramento em: https://uptimerobot.com
+
+<img width="1920" height="983" alt="image" src="https://github.com/user-attachments/assets/0dbbbf71-8ff1-4f6f-844f-bd5e50b5b05c" />
