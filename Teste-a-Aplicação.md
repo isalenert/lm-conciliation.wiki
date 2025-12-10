@@ -8,7 +8,7 @@ Para facilitar a simulação, disponibilizei um conjunto de dados de teste pront
 👉 **[Baixe os Arquivos de Teste Aqui (Google Drive)](https://drive.google.com/drive/folders/1iZAwI4nSANlqwqysZFKJnoen_J7EPdoL?usp=sharing)** 
 
 > **Nota:** A pasta contém:
-> * `extrato_banco_exemplo.pdf`: Extrato simulando o formato bancário.
+> * `extrato_banco_exemplo.csv`: Extrato simulando o formato bancário.
 > * `controle_interno.csv`: Planilha financeira interna para comparação.
 
 ---
